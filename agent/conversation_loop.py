@@ -1330,7 +1330,11 @@ def run_conversation(
                         from hermes_cli.context import resolve_runner
                         runner = resolve_runner(agent.model, agent)
                     except Exception as exc:
-                        logging.debug("Context Accountant unavailable: %s", exc)
+                        logging.warning(
+                            "Context Accountant unavailable: %s — falling back to "
+                            "normal API path. Check /tmp/context-accountant-health for "
+                            "diagnostics.", exc,
+                        )
 
                     if runner is not None:
                         return runner.run(
