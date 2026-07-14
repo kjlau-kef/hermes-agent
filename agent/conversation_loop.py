@@ -1324,6 +1324,23 @@ def run_conversation(
                             allow_stream=False,
                             is_github_responses=agent._is_copilot_url(),
                         )
+
+                    runner = None
+                    try:
+                        from hermes_cli.context import resolve_runner
+                        runner = resolve_runner(agent.model, agent)
+                    except Exception as exc:
+                        logging.debug("Context Accountant unavailable: %s", exc)
+
+                    if runner is not None:
+                        return runner.run(
+                            agent,
+                            next_api_kwargs,
+                            use_streaming=_use_streaming,
+                            on_first_delta=_stop_spinner,
+                            model=agent.model,
+                            session_id=agent.session_id or "",
+                        )
                     if _use_streaming:
                         return agent._interruptible_streaming_api_call(
                             next_api_kwargs, on_first_delta=_stop_spinner
